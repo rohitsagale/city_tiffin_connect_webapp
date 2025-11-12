@@ -1,5 +1,5 @@
 // Base API configuration
-const API_BASE_URL = 'http://localhost:5000/api'; // Your Flask backend URL
+const API_BASE_URL = 'http://localhost:5000/'; // Your Flask backend URL
 
 // Common headers
 const getHeaders = () => {
@@ -11,7 +11,7 @@ const getHeaders = () => {
 };
 
 // Generic API call function
-const apiCall = async (endpoint, options = {}) => {
+export const apiCall = async (endpoint, options = {}) => {  // Added 'export' here
  try {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
    headers: getHeaders(),
@@ -345,7 +345,9 @@ export const handleApiError = (error) => {
  };
 };
 
+// Update default export to include apiCall
 export default {
+ apiCall,  // Added apiCall to default export
  providerAPI,
  userAPI,
  subscriptionAPI,

@@ -1,4 +1,5 @@
-import { apiCall, handleApiError } from './api';
+import api from './api';
+const { apiCall, handleApiError } = api;
 
 // Authentication service
 const AUTH_BASE_URL = 'http://localhost:5000/auth'; // Your Flask auth endpoints
@@ -62,57 +63,42 @@ export const userService = {
 // Authentication functions
 export const authAPI = {
  // User login
- login: async (email, password, role) => {
+ login: async (email, password) => {
   try {
-   // In real app, this would be an API call
-   // const response = await apiCall('/auth/login', {
-   //   method: 'POST',
-   //   body: JSON.stringify({ email, password, role }),
-   // });
+   const response = await apiCall('/auth/login', {
+     method: 'POST',
+     body: JSON.stringify({ email, password }),
+   });
 
-   // Mock response for development
-   await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API delay
-
-   const mockUsers = {
-    user: {
-     id: 1,
-     email: email,
-     role: 'user',
-     name: 'John Doe',
-     phone: '+91 9876543210',
-     address: '123 Main St, Pune'
-    },
-    provider: {
-     id: 2,
-     email: email,
-     role: 'provider',
-     name: 'Mrs. Sharma',
-     businessName: "Mama's Kitchen",
-     phone: '+91 9876543211',
-     address: '456 Kothrud, Pune'
-    },
-    admin: {
-     id: 3,
-     email: email,
-     role: 'admin',
-     name: 'Admin User',
-     phone: '+91 9876543212',
-     address: 'Admin Office, Pune'
+   if (response.access_token) {
+    // Store token and user
+    tokenService.setToken(response.access_token);
+    
+    // If user data is included in response, store it
+    if (response.user) {
+     userService.setCurrentUser(response.user);
+    } else {
+     // If user data is not included, you might want to fetch it separately
+     // For now, we'll store basic user info from what we have
+     const user = {
+      email: email,
+      // You can add more fields or make another API call to get user details
+     };
+     userService.setCurrentUser(user);
     }
-   };
 
-   const user = mockUsers[role] || mockUsers.user;
-   const token = `mock-jwt-token-${user.id}`;
-
-   // Store token and user
-   tokenService.setToken(token);
-   userService.setCurrentUser(user);
-
-   return {
-    success: true,
-    message: 'Login successful',
-    data: { user, token }
-   };
+    return {
+     success: true,
+     message: 'Login successful',
+     data: response
+    };
+   } else {
+    return {
+     success: false,
+     message: response.error || 'Login failed',
+     data: null
+    };
+   }
   } catch (error) {
    return handleApiError(error);
   }
@@ -121,32 +107,71 @@ export const authAPI = {
  // User registration
  register: async (userData) => {
   try {
-   // In real app, this would be an API call
-   // const response = await apiCall('/auth/register', {
-   //   method: 'POST',
-   //   body: JSON.stringify(userData),
-   // });
-
-   // Mock response for development
-   await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API delay
-
-   const user = {
-    id: Math.floor(Math.random() * 1000),
-    ...userData,
-    role: userData.businessName ? 'provider' : 'user'
+   // Prepare data for API - handle both user and provider registration
+   const apiData = {
+    email: userData.email,
+    password: userData.password,
+    phone: userData.phone,
+    address: userData.address
    };
 
-   const token = `mock-jwt-token-${user.id}`;
+   // Add name fields based on role
+   if (userData.businessName) {
+    // Provider registration
+    apiData.first_name = userData.ownerFirstName;
+    apiData.middle_name = userData.ownerMiddleName;
+    apiData.last_name = userData.ownerLastName;
+    apiData.role = 'provider';
+    
+    // Provider-specific fields
+    const providerData = {
+     business_name: userData.businessName,
+     cuisine_type: userData.cuisineType,
+     experience_years: userData.experience,
+     fssai_license: userData.licenseNumber,
+     price_range: userData.priceRange
+    };
+    
+    // You might want to create a separate provider registration endpoint
+    // For now, we'll include provider data in the main registration
+    Object.assign(apiData, providerData);
+   } else {
+    // User registration
+    apiData.first_name = userData.firstName;
+    apiData.middle_name = userData.middleName;
+    apiData.last_name = userData.lastName;
+    apiData.role = 'user';
+   }
 
-   // Store token and user
-   tokenService.setToken(token);
-   userService.setCurrentUser(user);
+   const response = await apiCall('/auth/register', {
+     method: 'POST',
+     body: JSON.stringify(apiData),
+   });
 
-   return {
-    success: true,
-    message: 'Registration successful',
-    data: { user, token }
-   };
+   if (response.message && response.message.includes('successfully')) {
+    // Auto-login after successful registration
+    const loginResult = await authAPI.login(userData.email, userData.password);
+    
+    if (loginResult.success) {
+     return {
+      success: true,
+      message: 'Registration successful',
+      data: loginResult.data
+     };
+    } else {
+     return {
+      success: true,
+      message: 'Registration successful. Please login.',
+      data: null
+     };
+    }
+   } else {
+    return {
+     success: false,
+     message: response.error || 'Registration failed',
+     data: null
+    };
+   }
   } catch (error) {
    return handleApiError(error);
   }
@@ -155,7 +180,7 @@ export const authAPI = {
  // User logout
  logout: async () => {
   try {
-   // In real app, this would be an API call
+   // In real app, you might want to call a logout endpoint
    // await apiCall('/auth/logout', { method: 'POST' });
 
    // Clear local storage
@@ -178,12 +203,14 @@ export const authAPI = {
  // Forgot password
  forgotPassword: async (email) => {
   try {
-   // Mock API call
-   await new Promise(resolve => setTimeout(resolve, 1000));
+   const response = await apiCall('/auth/forgot-password', {
+     method: 'POST',
+     body: JSON.stringify({ email }),
+   });
 
    return {
     success: true,
-    message: 'Password reset instructions sent to your email',
+    message: response.message || 'Password reset instructions sent to your email',
     data: null
    };
   } catch (error) {
@@ -194,12 +221,14 @@ export const authAPI = {
  // Reset password
  resetPassword: async (token, newPassword) => {
   try {
-   // Mock API call
-   await new Promise(resolve => setTimeout(resolve, 1000));
+   const response = await apiCall('/auth/reset-password', {
+     method: 'POST',
+     body: JSON.stringify({ token, new_password: newPassword }),
+   });
 
    return {
     success: true,
-    message: 'Password reset successful',
+    message: response.message || 'Password reset successful',
     data: null
    };
   } catch (error) {
@@ -210,12 +239,17 @@ export const authAPI = {
  // Change password
  changePassword: async (currentPassword, newPassword) => {
   try {
-   // Mock API call
-   await new Promise(resolve => setTimeout(resolve, 1000));
+   const response = await apiCall('/auth/change-password', {
+     method: 'POST',
+     body: JSON.stringify({ 
+       current_password: currentPassword, 
+       new_password: newPassword 
+     }),
+   });
 
    return {
     success: true,
-    message: 'Password changed successfully',
+    message: response.message || 'Password changed successfully',
     data: null
    };
   } catch (error) {
@@ -226,12 +260,14 @@ export const authAPI = {
  // Verify email
  verifyEmail: async (token) => {
   try {
-   // Mock API call
-   await new Promise(resolve => setTimeout(resolve, 1000));
+   const response = await apiCall('/auth/verify-email', {
+     method: 'POST',
+     body: JSON.stringify({ token }),
+   });
 
    return {
     success: true,
-    message: 'Email verified successfully',
+    message: response.message || 'Email verified successfully',
     data: null
    };
   } catch (error) {
@@ -242,12 +278,14 @@ export const authAPI = {
  // Resend verification email
  resendVerification: async (email) => {
   try {
-   // Mock API call
-   await new Promise(resolve => setTimeout(resolve, 1000));
+   const response = await apiCall('/auth/resend-verification', {
+     method: 'POST',
+     body: JSON.stringify({ email }),
+   });
 
    return {
     success: true,
-    message: 'Verification email sent',
+    message: response.message || 'Verification email sent',
     data: null
    };
   } catch (error) {
@@ -332,22 +370,19 @@ export const sessionService = {
  // Refresh token
  refreshToken: async () => {
   try {
-   // Mock API call
-   await new Promise(resolve => setTimeout(resolve, 500));
+   const response = await apiCall('/auth/refresh', {
+     method: 'POST'
+   });
 
-   const currentToken = tokenService.getToken();
-   if (!currentToken) {
-    throw new Error('No token to refresh');
+   if (response.access_token) {
+    tokenService.setToken(response.access_token);
+    return {
+     success: true,
+     data: { token: response.access_token }
+    };
+   } else {
+    throw new Error('Token refresh failed');
    }
-
-   // In real app, this would call your refresh token endpoint
-   const newToken = `refreshed-${currentToken}`;
-   tokenService.setToken(newToken);
-
-   return {
-    success: true,
-    data: { token: newToken }
-   };
   } catch (error) {
    tokenService.removeToken();
    userService.removeCurrentUser();

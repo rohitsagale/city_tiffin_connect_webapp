@@ -12,11 +12,15 @@ const Register = () => {
   address: '',
 
   // User specific
-  fullName: '',
+  firstName: '',
+  middleName: '',
+  lastName: '',
 
   // Provider specific
   businessName: '',
-  ownerName: '',
+  ownerFirstName: '',
+  ownerMiddleName: '',
+  ownerLastName: '',
   cuisineType: '',
   experience: '',
   licenseNumber: '',
@@ -74,56 +78,37 @@ const Register = () => {
       </ul>
 
       <form onSubmit={handleSubmit}>
-       {/* Common Fields */}
-       <div className="row">
-        <div className="col-md-6 mb-3">
-         <label className="form-label">Email Address *</label>
-         <input
-          type="email"
-          className="form-control"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-         />
-        </div>
-        <div className="col-md-6 mb-3">
-         <label className="form-label">Phone Number *</label>
-         <input
-          type="tel"
-          className="form-control"
-          name="phone"
-          value={formData.phone}
-          onChange={handleChange}
-          required
-         />
-        </div>
-       </div>
-
-       <div className="row">
-        <div className="col-12 mb-3">
-         <label className="form-label">Address *</label>
-         <textarea
-          className="form-control"
-          rows="3"
-          name="address"
-          value={formData.address}
-          onChange={handleChange}
-          required
-         ></textarea>
-        </div>
-       </div>
-
        {/* User Specific Fields */}
        {activeTab === 'user' && (
         <div className="row">
-         <div className="col-12 mb-3">
-          <label className="form-label">Full Name *</label>
+         <div className="col-md-4 mb-3">
+          <label className="form-label">First Name *</label>
           <input
            type="text"
            className="form-control"
-           name="fullName"
-           value={formData.fullName}
+           name="firstName"
+           value={formData.firstName}
+           onChange={handleChange}
+           required
+          />
+         </div>
+         <div className="col-md-4 mb-3">
+          <label className="form-label">Middle Name</label>
+          <input
+           type="text"
+           className="form-control"
+           name="middleName"
+           value={formData.middleName}
+           onChange={handleChange}
+          />
+         </div>
+         <div className="col-md-4 mb-3">
+          <label className="form-label">Last Name *</label>
+          <input
+           type="text"
+           className="form-control"
+           name="lastName"
+           value={formData.lastName}
            onChange={handleChange}
            required
           />
@@ -134,7 +119,7 @@ const Register = () => {
        {/* Provider Specific Fields */}
        {activeTab === 'provider' && (
         <div className="row">
-         <div className="col-md-6 mb-3">
+         <div className="col-12 mb-3">
           <label className="form-label">Business Name *</label>
           <input
            type="text"
@@ -145,13 +130,34 @@ const Register = () => {
            required
           />
          </div>
-         <div className="col-md-6 mb-3">
-          <label className="form-label">Owner Name *</label>
+         <div className="col-md-4 mb-3">
+          <label className="form-label">Owner First Name *</label>
           <input
            type="text"
            className="form-control"
-           name="ownerName"
-           value={formData.ownerName}
+           name="ownerFirstName"
+           value={formData.ownerFirstName}
+           onChange={handleChange}
+           required
+          />
+         </div>
+         <div className="col-md-4 mb-3">
+          <label className="form-label">Owner Middle Name</label>
+          <input
+           type="text"
+           className="form-control"
+           name="ownerMiddleName"
+           value={formData.ownerMiddleName}
+           onChange={handleChange}
+          />
+         </div>
+         <div className="col-md-4 mb-3">
+          <label className="form-label">Owner Last Name *</label>
+          <input
+           type="text"
+           className="form-control"
+           name="ownerLastName"
+           value={formData.ownerLastName}
            onChange={handleChange}
            required
           />
@@ -211,6 +217,46 @@ const Register = () => {
          </div>
         </div>
        )}
+
+       {/* Common Fields */}
+       <div className="row">
+        <div className="col-md-6 mb-3">
+         <label className="form-label">Email Address *</label>
+         <input
+          type="email"
+          className="form-control"
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
+          required
+         />
+        </div>
+        <div className="col-md-6 mb-3">
+         <label className="form-label">Phone Number *</label>
+         <input
+          type="tel"
+          className="form-control"
+          name="phone"
+          value={formData.phone}
+          onChange={handleChange}
+          required
+         />
+        </div>
+       </div>
+
+       <div className="row">
+        <div className="col-12 mb-3">
+         <label className="form-label">Address *</label>
+         <textarea
+          className="form-control"
+          rows="3"
+          name="address"
+          value={formData.address}
+          onChange={handleChange}
+          required
+         ></textarea>
+        </div>
+       </div>
 
        {/* Password Fields */}
        <div className="row">

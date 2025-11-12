@@ -36,7 +36,7 @@ const Footer = () => {
     </div>
     <hr className="my-4" />
     <div className="text-center">
-     <p>&copy; 2024 City Tiffin Connect. All rights reserved.</p>
+     <p>&copy; 2025 City Tiffin Connect. All rights reserved.</p>
     </div>
    </div>
   </footer>
